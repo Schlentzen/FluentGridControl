@@ -6,7 +6,8 @@ type DataSet = ComponentFramework.PropertyTypes.DataSet;
 
 export class FluentGrid implements ComponentFramework.ReactControl<IInputs, IOutputs> {
     private notifyOutputChanged: () => void;
-
+    context: ComponentFramework.Context<IInputs>;
+    resources: ComponentFramework.Resources;
     /**
      * Empty constructor.
      */
@@ -27,6 +28,9 @@ export class FluentGrid implements ComponentFramework.ReactControl<IInputs, IOut
         state: ComponentFramework.Dictionary
     ): void {
         this.notifyOutputChanged = notifyOutputChanged;
+        this.context = context;
+        this.context.mode.trackContainerResize(true);
+        this.resources = this.context.resources;
     }
 
     /**
@@ -35,7 +39,12 @@ export class FluentGrid implements ComponentFramework.ReactControl<IInputs, IOut
      * @returns ReactElement root react element for the control
      */
     public updateView(context: ComponentFramework.Context<IInputs>): React.ReactElement {
-        const props: IFluentGridProps = { name: 'Power Apps' };
+        const dataset = context.parameters.sampleDataSet;
+        const props: IFluentGridProps = {
+            name: 'Power Apps',
+            columns: dataset.columns,
+            records: dataset.records,
+        };
         return React.createElement(
             FluentDataGrid, props
         );

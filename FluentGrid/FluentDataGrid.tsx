@@ -25,180 +25,63 @@ import {
   FluentProvider,
   webLightTheme,
   Button,
+  Text,
+  TableRowId,
+  Input,
+  TableColumnSizingOptions
 } from "@fluentui/react-components";
+
+type DataSet = ComponentFramework.PropertyTypes.DataSet;
+type EntityRecord = ComponentFramework.PropertyHelper.DataSetApi.EntityRecord;
+type Column = ComponentFramework.PropertyHelper.DataSetApi.Column;
+
+
 export interface IFluentGridProps {
   name?: string;
+  columns: Column[];
+  records: Record<string, EntityRecord>;
 }
-type FileCell = {
-  label: string;
-  icon: JSX.Element;
-};
 
-type LastUpdatedCell = {
-  label: string;
-  timestamp: number;
-};
 
-type LastUpdateCell = {
-  label: string;
-  icon: JSX.Element;
-};
 
-type AuthorCell = {
-  label: string;
-  status: PresenceBadgeStatus;
-};
 
-type Item = {
-  file: FileCell;
-  author: AuthorCell;
-  lastUpdated: LastUpdatedCell;
-  lastUpdate: LastUpdateCell;
-};
+export const FluentDataGrid: React.FC<IFluentGridProps> = (props) => {
 
-const items: Item[] = [
-  {
-    file: { label: "Meeting notes", icon: <DocumentRegular /> },
-    author: { label: "Max Mustermann", status: "available" },
-    lastUpdated: { label: "7h ago", timestamp: 1 },
-    lastUpdate: {
-      label: "You edited this",
-      icon: <EditRegular />,
-    },
-  },
-  {
-    file: { label: "Thursday presentation", icon: <FolderRegular /> },
-    author: { label: "Erika Mustermann", status: "busy" },
-    lastUpdated: { label: "Yesterday at 1:45 PM", timestamp: 2 },
-    lastUpdate: {
-      label: "You recently opened this",
-      icon: <OpenRegular />,
-    },
-  },
-  {
-    file: { label: "Training recording", icon: <VideoRegular /> },
-    author: { label: "John Doe", status: "away" },
-    lastUpdated: { label: "Yesterday at 1:45 PM", timestamp: 2 },
-    lastUpdate: {
-      label: "You recently opened this",
-      icon: <OpenRegular />,
-    },
-  },
-  {
-    file: { label: "Purchase order", icon: <DocumentPdfRegular /> },
-    author: { label: "Jane Doe", status: "offline" },
-    lastUpdated: { label: "Tue at 9:30 AM", timestamp: 3 },
-    lastUpdate: {
-      label: "You shared this in a Teams chat",
-      icon: <PeopleRegular />,
-    },
-  },
-];
+  const [selectedItem, setSelectedItem] = React.useState<TableRowId | undefined>(undefined);
+  const [isEditing, setIsEditing] = React.useState<boolean>(false);
+  const [hoveredItem, setHoveredItem] = React.useState<string | undefined>(undefined);
+  const records = props.records;
 
-const columns: TableColumnDefinition<Item>[] = [
-  createTableColumn<Item>({
-    columnId: "file",
-    compare: (a, b) => {
-      return a.file.label.localeCompare(b.file.label);
-    },
-    renderHeaderCell: () => {
-      return "File";
-    },
-    renderCell: (item) => {
-      return (
-        <TableCellLayout media={item.file.icon}>
-          {item.file.label}
-        </TableCellLayout>
-      );
-    },
-  }),
-  createTableColumn<Item>({
-    columnId: "author",
-    compare: (a, b) => {
-      return a.author.label.localeCompare(b.author.label);
-    },
-    renderHeaderCell: () => {
-      return "Author";
-    },
-    renderCell: (item) => {
-      return (
-        <TableCellLayout
-          media={
-            <Avatar
-              aria-label={item.author.label}
-              name={item.author.label}
-              badge={{ status: item.author.status }}
-            />
-          }
-        >
-          {item.author.label}
-        </TableCellLayout>
-      );
-    },
-  }),
-  createTableColumn<Item>({
-    columnId: "lastUpdated",
-    compare: (a, b) => {
-      return a.lastUpdated.timestamp - b.lastUpdated.timestamp;
-    },
-    renderHeaderCell: () => {
-      return "Last updated";
-    },
+  const dataSetColumns = props.columns;
+  const items: EntityRecord[]  = records ? Object.values(records) : [];
 
-    renderCell: (item) => {
-      return item.lastUpdated.label;
-    },
-  }),
-  createTableColumn<Item>({
-    columnId: "lastUpdate",
-    compare: (a, b) => {
-      return a.lastUpdate.label.localeCompare(b.lastUpdate.label);
-    },
-    renderHeaderCell: () => {
-      return "Last update";
-    },
-    renderCell: (item) => {
-      return (
-        <TableCellLayout media={item.lastUpdate.icon}>
-          {item.lastUpdate.label}
-        </TableCellLayout>
-      );
-    },
-  }),
-  createTableColumn<Item>({
-    columnId: "actions",
-    compare: (a, b) => {
-      return a.lastUpdate.label.localeCompare(b.lastUpdate.label);
-    },
-    renderHeaderCell: () => {
-      return "Actions";
-    },
-    renderCell: (item) => {
-      return (
+  const columns: TableColumnDefinition<EntityRecord>[] = dataSetColumns.map(col =>
+    createTableColumn<EntityRecord>({
+      columnId: col.name,
+      compare: (a, b) => 0,
+      renderHeaderCell: () => col.displayName,
+      renderCell: (item) => (
         <TableCellLayout>
-          <Button appearance="transparent" icon={<EditRegular />} />
-          <Button appearance="transparent" icon={<SaveRegular />} />
-          <Button appearance="transparent" icon={<DismissRegular />} />
-
-
+          {item.getFormattedValue(col.name).toString()}
         </TableCellLayout>
-      );
-    },
-  }),
-];
-
-export const FluentDataGrid: React.FC<IFluentGridProps> = ({ name }) => {
+      ),
+    })
+  );
   return (
     <FluentProvider theme={webLightTheme}>
-
       <DataGrid
         items={items}
         columns={columns}
         sortable
-        // selectionMode="multiselect"
-        getRowId={(item) => item.file.label}
+        resizableColumnsOptions={{
+          autoFitColumns: false,
+        }}
+        // selectionMode="single"
+        // subtleSelection
+        // selectionAppearance="none"
+        getRowId={(item) => item.getRecordId()}
         focusMode="composite"
-        style={{ minWidth: "550px" }}
+      // style={{ minWidth: "550px" }}
       >
         <DataGridHeader>
           <DataGridRow
@@ -211,13 +94,12 @@ export const FluentDataGrid: React.FC<IFluentGridProps> = ({ name }) => {
             )}
           </DataGridRow>
         </DataGridHeader>
-        <DataGridBody<Item>>
+        <DataGridBody<EntityRecord>>
           {({ item, rowId }) => (
-            <DataGridRow<Item>
+            <DataGridRow<EntityRecord>
               key={rowId}
-              // selectionCell={{
-              //   checkboxIndicator: { "aria-label": "Select row" },
-              // }}
+            // onClick={() => { }}
+            // selectionCell={{ radioIndicator: { "aria-label": "Select row" } }}
             >
               {({ renderCell }) => (
                 <DataGridCell>{renderCell(item)}</DataGridCell>
