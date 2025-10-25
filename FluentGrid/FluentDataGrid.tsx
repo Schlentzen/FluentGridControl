@@ -7,6 +7,8 @@ import {
   PeopleRegular,
   DocumentPdfRegular,
   VideoRegular,
+  SaveRegular,
+  DismissRegular
 } from "@fluentui/react-icons";
 import {
   PresenceBadgeStatus,
@@ -22,6 +24,7 @@ import {
   createTableColumn,
   FluentProvider,
   webLightTheme,
+  Button,
 } from "@fluentui/react-components";
 export interface IFluentGridProps {
   name?: string;
@@ -162,6 +165,26 @@ const columns: TableColumnDefinition<Item>[] = [
       );
     },
   }),
+  createTableColumn<Item>({
+    columnId: "actions",
+    compare: (a, b) => {
+      return a.lastUpdate.label.localeCompare(b.lastUpdate.label);
+    },
+    renderHeaderCell: () => {
+      return "Actions";
+    },
+    renderCell: (item) => {
+      return (
+        <TableCellLayout>
+          <Button appearance="transparent" icon={<EditRegular />} />
+          <Button appearance="transparent" icon={<SaveRegular />} />
+          <Button appearance="transparent" icon={<DismissRegular />} />
+
+
+        </TableCellLayout>
+      );
+    },
+  }),
 ];
 
 export const FluentDataGrid: React.FC<IFluentGridProps> = ({ name }) => {
@@ -172,16 +195,16 @@ export const FluentDataGrid: React.FC<IFluentGridProps> = ({ name }) => {
         items={items}
         columns={columns}
         sortable
-        selectionMode="multiselect"
+        // selectionMode="multiselect"
         getRowId={(item) => item.file.label}
         focusMode="composite"
         style={{ minWidth: "550px" }}
       >
         <DataGridHeader>
           <DataGridRow
-            selectionCell={{
-              checkboxIndicator: { "aria-label": "Select all rows" },
-            }}
+          // selectionCell={{
+          //   checkboxIndicator: { "aria-label": "Select all rows" },
+          // }}
           >
             {({ renderHeaderCell }) => (
               <DataGridHeaderCell>{renderHeaderCell()}</DataGridHeaderCell>
@@ -192,9 +215,9 @@ export const FluentDataGrid: React.FC<IFluentGridProps> = ({ name }) => {
           {({ item, rowId }) => (
             <DataGridRow<Item>
               key={rowId}
-              selectionCell={{
-                checkboxIndicator: { "aria-label": "Select row" },
-              }}
+              // selectionCell={{
+              //   checkboxIndicator: { "aria-label": "Select row" },
+              // }}
             >
               {({ renderCell }) => (
                 <DataGridCell>{renderCell(item)}</DataGridCell>
