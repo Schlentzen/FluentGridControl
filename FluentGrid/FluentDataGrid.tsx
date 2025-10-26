@@ -36,6 +36,8 @@ import {
   Text
 } from "@fluentui/react-components";
 
+import { sampleColumns, sampleRecords } from './sampleData';
+
 type DataSet = ComponentFramework.PropertyTypes.DataSet;
 type EntityRecord = ComponentFramework.PropertyHelper.DataSetApi.EntityRecord;
 type Column = ComponentFramework.PropertyHelper.DataSetApi.Column;
@@ -48,88 +50,7 @@ export interface IFluentGridProps {
 }
 
 type FluentEntityRecord = EntityRecord & {
-  // A JSON object containing key: value pairs, where key is the property of the table and value is the value of the property you want to update.
-  // setValue?: (columnName: string, value: any) => void;
-  // data?: Record<string, any>;
-  // save?: () => void; // experimental in api, this is a custom implementation
 };
-
-// Helper function to convert EntityRecord to FluentEntityRecord
-// const toFluentEntityRecord = (record: EntityRecord): FluentEntityRecord => ({
-//   ...record,
-//   setValue(columnName: string, value: any) {
-//     (this.data as any)[columnName] = value;
-//   },
-//   data: {},
-//   save() {
-//     console.log(`Saving record ${this.getRecordId()} with data:`, this.data);
-//   }
-// });
-
-const sampleColumns: Column[] = (() => {
-  const c1: Column = {
-    name: "telephone1",
-    displayName: "Telephone",
-    dataType: "SingleLine.Text",
-    alias: "contact_telephone1",
-    order: 1,
-    visualSizeFactor: 1,
-    isHidden: false,
-    isPrimary: false,
-    disableSorting: false,
-  };
-  const c2: Column = {
-    name: "name",
-    displayName: "Name",
-    dataType: "SingleLine.Text",
-    alias: "contact_name",
-    order: 1,
-    visualSizeFactor: 1,
-    isHidden: false,
-    isPrimary: false,
-    disableSorting: false,
-  };
-  return [c2, c1];
-})();
-
-const sampleRecords: FluentEntityRecord[] = (() => {
-  const r1: FluentEntityRecord = {
-    getRecordId() { return "1"; },
-    getFormattedValue(this: FluentEntityRecord, colName: string) {
-      switch (colName) {
-        case "telephone1":
-          return "123-456-7890";
-        case "name":
-          return this.getNamedReference().name;
-        default:
-          return "";
-      }
-    },
-    getValue(name: string) { return this.getFormattedValue(name) },
-    getNamedReference(): EntityReference {
-      return { id: { guid: "1" }, etn: "contact", name: "Max Mustermann" };
-    }
-  };
-
-  const r2: FluentEntityRecord = {
-    getRecordId() { return "2"; },
-    getFormattedValue(this: FluentEntityRecord, colName: string) {
-      switch (colName) {
-        case "telephone1":
-          return "0-987-654-3210";
-        case "name":
-          return this.getNamedReference().name;
-        default:
-          return "";
-      }
-    },
-    getValue(name: string) { return ("2") },
-    getNamedReference(): EntityReference {
-      return { id: { guid: "2" }, etn: "contact", name: "Jane Doe" };
-    }
-  };
-  return [r1, r2];
-})();
 
 export const FluentDataGrid: React.FC<IFluentGridProps> = (props) => {
 
