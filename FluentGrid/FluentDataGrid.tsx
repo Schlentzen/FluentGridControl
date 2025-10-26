@@ -48,7 +48,23 @@ export interface IFluentGridProps {
 }
 
 type FluentEntityRecord = EntityRecord & {
+  // A JSON object containing key: value pairs, where key is the property of the table and value is the value of the property you want to update.
+  // setValue?: (columnName: string, value: any) => void;
+  // data?: Record<string, any>;
+  // save?: () => void; // experimental in api, this is a custom implementation
 };
+
+// Helper function to convert EntityRecord to FluentEntityRecord
+// const toFluentEntityRecord = (record: EntityRecord): FluentEntityRecord => ({
+//   ...record,
+//   setValue(columnName: string, value: any) {
+//     (this.data as any)[columnName] = value;
+//   },
+//   data: {},
+//   save() {
+//     console.log(`Saving record ${this.getRecordId()} with data:`, this.data);
+//   }
+// });
 
 const sampleColumns: Column[] = (() => {
   const c1: Column = {
@@ -75,7 +91,6 @@ const sampleColumns: Column[] = (() => {
   };
   return [c2, c1];
 })();
-
 
 const sampleRecords: FluentEntityRecord[] = (() => {
   const r1: FluentEntityRecord = {
@@ -118,17 +133,42 @@ const sampleRecords: FluentEntityRecord[] = (() => {
 
 export const FluentDataGrid: React.FC<IFluentGridProps> = (props) => {
 
-  const [selectedItem, setSelectedItem] = React.useState<FluentEntityRecord | undefined>(undefined);
-  const [selectedColumn, setSelectedColumn] = React.useState<string | undefined>(undefined);
-  const [isEditing, setIsEditing] = React.useState<boolean>(false);
+  const [editingItem, setEditingItem] = React.useState<FluentEntityRecord | undefined>(undefined);
   const [hoveredItem, setHoveredItem] = React.useState<FluentEntityRecord | undefined>(undefined);
-  const [value, setValue] = React.useState("initial value");
+  const [changedAttributes, setChangedAttributes] = React.useState<Record<string, any>>({});
 
-  const records = props.records;
 
-  const dataSetColumns = props.columns; // sampleColumns; 
-  const fluentItems: FluentEntityRecord[] = records ? Object.values(records) : sampleRecords;
+  // const dataSetColumns = props.columns;
+  const dataSetColumns = sampleColumns;
 
+  // const fluentItems: FluentEntityRecord[] = props.records
+  //   ? Object.values(props.records).map(toFluentEntityRecord)
+  //   : sampleRecords;
+  const fluentItems: FluentEntityRecord[] = sampleRecords;
+
+  const onClickRecord = (item: FluentEntityRecord) => {
+    setEditingItem(item);
+    setChangedAttributes({});
+  }
+
+  const onSaveButtonClick = (item: FluentEntityRecord) => {
+    setEditingItem(undefined);
+    console.log(`Saving record ${item.getRecordId()}`);
+    console.log('Changed attributes:', changedAttributes);
+    setChangedAttributes({});
+  }
+  const onDismissButtonClick = () => {
+    setEditingItem(undefined);
+    setChangedAttributes({});
+  }
+  const onInputChange = (columnName: string, item: FluentEntityRecord, ev: React.ChangeEvent<HTMLInputElement>, data: InputProps) => {
+    const newValue = data.value;
+    // create a new object with all previous values plus the new value
+    setChangedAttributes(prev => ({
+      ...prev,                    // copy previous attributes
+      [columnName]: newValue      // overwrite the changed column
+    }));
+  }
   const columns: TableColumnDefinition<FluentEntityRecord>[] = dataSetColumns.map(col =>
     createTableColumn<FluentEntityRecord>({
       columnId: col.name,
@@ -136,8 +176,8 @@ export const FluentDataGrid: React.FC<IFluentGridProps> = (props) => {
       renderHeaderCell: () => col.displayName,
       renderCell: (item) => (
         <TableCellLayout>
-          {(selectedItem !== item) && item.getFormattedValue(col.name).toString()}
-          {selectedItem === item && < Input defaultValue={item.getFormattedValue(col.name)} onChange={(ev, data) => setValue(data.value)} />}
+          {(editingItem !== item) && item.getFormattedValue(col.name).toString()}
+          {editingItem === item && < Input defaultValue={item.getFormattedValue(col.name)} onChange={(ev, data) => (onInputChange(col.name, item, ev, data))} />}
         </TableCellLayout>
       ),
     })
@@ -150,9 +190,9 @@ export const FluentDataGrid: React.FC<IFluentGridProps> = (props) => {
       renderHeaderCell: () => "",
       renderCell: (item) => (
         <TableCellLayout>
-          {selectedItem === undefined && hoveredItem === item && <Button appearance="transparent" onClick={() => { setSelectedItem(item); setSelectedColumn("telephone1") }} icon={<EditRegular />}></Button>}
-          {selectedItem === item && < Button appearance="transparent" onClick={() => setSelectedItem(undefined)} icon={<SaveRegular />}></Button>}
-          {selectedItem === item && <Button appearance="transparent" onClick={() => setSelectedItem(undefined)} icon={< DismissRegular />}></Button >}
+          {/* {editingItem === undefined && hoveredItem === item && <Button appearance="transparent" onClick={() => onEditButtonClick(item)} icon={<EditRegular />}></Button>} */}
+          {editingItem === item && < Button appearance="transparent" onClick={() => onSaveButtonClick(item)} icon={<SaveRegular />}></Button>}
+          {editingItem === item && <Button appearance="transparent" onClick={() => onDismissButtonClick()} icon={< DismissRegular />}></Button >}
         </TableCellLayout >
       ),
     })
@@ -205,6 +245,7 @@ export const FluentDataGrid: React.FC<IFluentGridProps> = (props) => {
               // selectionCell={{ radioIndicator: { "aria-label": "Select row" } }}
               onMouseEnter={() => setHoveredItem(item)}
               onMouseLeave={() => setHoveredItem(undefined)}
+              onClick={() => { editingItem === undefined && onClickRecord(item) }}
             >
               {({ renderCell }) => (
                 <DataGridCell
@@ -214,12 +255,6 @@ export const FluentDataGrid: React.FC<IFluentGridProps> = (props) => {
           )}
         </DataGridBody>
       </DataGrid>
-      <br />
-      <br />
-      <br />
-      {selectedItem && <Text>Editing record: {selectedItem.getRecordId()}</Text>} <br />
-      {selectedColumn && <Text>Editing column: {selectedColumn}</Text>}<br />
-      {hoveredItem && <Text>Hovering over: {hoveredItem.getRecordId()}</Text>}
     </FluentProvider>
   );
 }
