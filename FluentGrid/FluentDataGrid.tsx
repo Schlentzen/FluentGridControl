@@ -93,7 +93,7 @@ export const FluentDataGrid: React.FC<IFluentGridProps> = (props) => {
   const columns: TableColumnDefinition<FluentEntityRecord>[] = dataSetColumns.map(col =>
     createTableColumn<FluentEntityRecord>({
       columnId: col.name,
-      compare: (a, b) => 0,
+      compare: (a, b) => a.getFormattedValue(col.name).toString().localeCompare(b.getFormattedValue(col.name).toString()),
       renderHeaderCell: () => col.displayName,
       renderCell: (item) => (
         <TableCellLayout>
