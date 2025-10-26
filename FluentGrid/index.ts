@@ -1,13 +1,10 @@
 import { IInputs, IOutputs } from "./generated/ManifestTypes";
 import { FluentDataGrid, IFluentGridProps } from "./FluentDataGrid";
 import * as React from "react";
-import DataSetInterfaces = ComponentFramework.PropertyHelper.DataSetApi;
-type DataSet = ComponentFramework.PropertyTypes.DataSet;
 
 export class FluentGrid implements ComponentFramework.ReactControl<IInputs, IOutputs> {
     private notifyOutputChanged: () => void;
     context: ComponentFramework.Context<IInputs>;
-    resources: ComponentFramework.Resources;
     /**
      * Empty constructor.
      */
@@ -30,7 +27,6 @@ export class FluentGrid implements ComponentFramework.ReactControl<IInputs, IOut
         this.notifyOutputChanged = notifyOutputChanged;
         this.context = context;
         this.context.mode.trackContainerResize(true);
-        this.resources = this.context.resources;
     }
 
     /**
@@ -42,8 +38,7 @@ export class FluentGrid implements ComponentFramework.ReactControl<IInputs, IOut
         const dataset = context.parameters.sampleDataSet;
         const props: IFluentGridProps = {
             name: 'Power Apps',
-            columns: dataset.columns,
-            records: dataset.records,
+            dataSet: dataset,
             webAPI: context.webAPI
         };
         return React.createElement(

@@ -1,18 +1,9 @@
 import * as React from 'react';
 import {
-  FolderRegular,
-  EditRegular,
-  OpenRegular,
-  DocumentRegular,
-  PeopleRegular,
-  DocumentPdfRegular,
-  VideoRegular,
   SaveRegular,
   DismissRegular
 } from "@fluentui/react-icons";
 import {
-  PresenceBadgeStatus,
-  Avatar,
   DataGridBody,
   DataGridRow,
   DataGrid,
@@ -27,67 +18,52 @@ import {
   Button,
   Input,
   InputProps,
-  TableRowId,
-  useId,
-  Accordion,
-  AccordionHeader,
-  AccordionItem,
-  AccordionPanel,
-  Text
 } from "@fluentui/react-components";
 
-import { sampleColumns, sampleRecords } from './sampleData';
+// import { sampleColumns, sampleRecords } from './sampleData';
 
 type DataSet = ComponentFramework.PropertyTypes.DataSet;
 type EntityRecord = ComponentFramework.PropertyHelper.DataSetApi.EntityRecord;
-type Column = ComponentFramework.PropertyHelper.DataSetApi.Column;
-type EntityReference = ComponentFramework.EntityReference;
 
 export interface IFluentGridProps {
   name?: string;
-  columns: Column[];
-  records: Record<string, EntityRecord>;
+  dataSet: DataSet;
   webAPI: ComponentFramework.WebApi;
 }
 
-type FluentEntityRecord = EntityRecord & {
-};
-
 export const FluentDataGrid: React.FC<IFluentGridProps> = (props) => {
 
-  const [editingItem, setEditingItem] = React.useState<FluentEntityRecord | undefined>(undefined);
-  const [hoveredItem, setHoveredItem] = React.useState<FluentEntityRecord | undefined>(undefined);
+  const [editingItem, setEditingItem] = React.useState<EntityRecord | undefined>(undefined);
+  const [hoveredItem, setHoveredItem] = React.useState<EntityRecord | undefined>(undefined);
   const [changedAttributes, setChangedAttributes] = React.useState<Record<string, any>>({});
 
   const webAPI = props.webAPI;
+  const dataSet = props.dataSet;
+  const dataSetColumns = props.dataSet.columns;
+  // const dataSetColumns = sampleColumns;
 
-  // const dataSetColumns = props.columns;
-  const dataSetColumns = sampleColumns;
+  const records: Record<string, EntityRecord> = dataSet.records;
+  const items: EntityRecord[] = Object.values(records);
+  // const items: EntityRecord[] = sampleRecords;
 
-  // const fluentItems: FluentEntityRecord[] = props.records
-  //   ? Object.values(props.records).map(toFluentEntityRecord)
-  //   : sampleRecords;
-  const fluentItems: FluentEntityRecord[] = sampleRecords;
-
-  const onClickRecord = (item: FluentEntityRecord) => {
+  const onClickRecord = (item: EntityRecord) => {
     setEditingItem(item);
     setChangedAttributes({});
   }
 
-  const onSaveButtonClick = (item: FluentEntityRecord) => {
+  const onSaveButtonClick = (item: EntityRecord) => {
     setEditingItem(undefined);
-    console.log(`Saving record ${item.getRecordId()}`);
     if (webAPI) {
-      webAPI.updateRecord("contact", item.getRecordId(), changedAttributes);
+      webAPI.updateRecord(dataSet.getTargetEntityType(), item.getRecordId(), changedAttributes);
     }
-    console.log('Changed attributes:', changedAttributes);
+    console.log(dataSet.getTargetEntityType(), item.getRecordId(), changedAttributes);
     setChangedAttributes({});
   }
   const onDismissButtonClick = () => {
     setEditingItem(undefined);
     setChangedAttributes({});
   }
-  const onInputChange = (columnName: string, item: FluentEntityRecord, ev: React.ChangeEvent<HTMLInputElement>, data: InputProps) => {
+  const onInputChange = (columnName: string, item: EntityRecord, ev: React.ChangeEvent<HTMLInputElement>, data: InputProps) => {
     const newValue = data.value;
     // create a new object with all previous values plus the new value
     setChangedAttributes(prev => ({
@@ -95,8 +71,8 @@ export const FluentDataGrid: React.FC<IFluentGridProps> = (props) => {
       [columnName]: newValue      // overwrite the changed column
     }));
   }
-  const columns: TableColumnDefinition<FluentEntityRecord>[] = dataSetColumns.map(col =>
-    createTableColumn<FluentEntityRecord>({
+  const columns: TableColumnDefinition<EntityRecord>[] = dataSetColumns.map(col =>
+    createTableColumn<EntityRecord>({
       columnId: col.name,
       compare: (a, b) => a.getFormattedValue(col.name).toString().localeCompare(b.getFormattedValue(col.name).toString()),
       renderHeaderCell: () => col.displayName,
@@ -110,7 +86,7 @@ export const FluentDataGrid: React.FC<IFluentGridProps> = (props) => {
   );
 
   columns.push(
-    createTableColumn<FluentEntityRecord>({
+    createTableColumn<EntityRecord>({
       columnId: "customActions",
       compare: (a, b) => 0,
       renderHeaderCell: () => "",
@@ -136,7 +112,7 @@ export const FluentDataGrid: React.FC<IFluentGridProps> = (props) => {
     <FluentProvider theme={webLightTheme}>
 
       <DataGrid
-        items={fluentItems}
+        items={items}
         columns={columns}
         sortable
         // resizableColumnsOptions={{
@@ -162,10 +138,10 @@ export const FluentDataGrid: React.FC<IFluentGridProps> = (props) => {
             )}
           </DataGridRow>
         </DataGridHeader>
-        <DataGridBody<FluentEntityRecord>>
+        <DataGridBody<EntityRecord>>
 
           {({ item, rowId }) => (
-            <DataGridRow<FluentEntityRecord>
+            <DataGridRow<EntityRecord>
               key={rowId}
               // onClick={() => { }}
               // selectionCell={{ radioIndicator: { "aria-label": "Select row" } }}
