@@ -47,6 +47,7 @@ export interface IFluentGridProps {
   name?: string;
   columns: Column[];
   records: Record<string, EntityRecord>;
+  webAPI?: ComponentFramework.WebApi;
 }
 
 type FluentEntityRecord = EntityRecord & {
@@ -58,6 +59,7 @@ export const FluentDataGrid: React.FC<IFluentGridProps> = (props) => {
   const [hoveredItem, setHoveredItem] = React.useState<FluentEntityRecord | undefined>(undefined);
   const [changedAttributes, setChangedAttributes] = React.useState<Record<string, any>>({});
 
+  const webAPI = props.webAPI;
 
   // const dataSetColumns = props.columns;
   const dataSetColumns = sampleColumns;
@@ -75,6 +77,9 @@ export const FluentDataGrid: React.FC<IFluentGridProps> = (props) => {
   const onSaveButtonClick = (item: FluentEntityRecord) => {
     setEditingItem(undefined);
     console.log(`Saving record ${item.getRecordId()}`);
+    if (webAPI) {
+      webAPI.updateRecord("contact", item.getRecordId(), changedAttributes);
+    }
     console.log('Changed attributes:', changedAttributes);
     setChangedAttributes({});
   }

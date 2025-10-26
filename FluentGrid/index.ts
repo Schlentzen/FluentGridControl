@@ -44,6 +44,7 @@ export class FluentGrid implements ComponentFramework.ReactControl<IInputs, IOut
             name: 'Power Apps',
             columns: dataset.columns,
             records: dataset.records,
+            webAPI: context.webAPI
         };
         return React.createElement(
             FluentDataGrid, props
