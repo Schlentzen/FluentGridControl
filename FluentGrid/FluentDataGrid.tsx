@@ -47,7 +47,7 @@ export interface IFluentGridProps {
   name?: string;
   columns: Column[];
   records: Record<string, EntityRecord>;
-  webAPI?: ComponentFramework.WebApi;
+  webAPI: ComponentFramework.WebApi;
 }
 
 type FluentEntityRecord = EntityRecord & {
